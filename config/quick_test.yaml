@@ -1,0 +1,49 @@
+agent:
+  algorithm: ppo
+  network:
+    activation: relu
+    hidden_layers:
+    - 128
+    - 64
+  ppo:
+    batch_size: 32
+    buffer_size: 512
+    clip_range: 0.2
+    gamma: 0.99
+    learning_rate: 0.0003
+compute:
+  device: auto
+environment:
+  episode_length: 200
+  reward:
+    attack_pass_weight: -2.0
+    benign_loss_weight: -1.0
+    latency_weight: -0.5
+  traffic_patterns:
+  - site_0: normal_moderate
+  - site_1: mixed_light_attack
+  - site_2: mixed_heavy_attack
+evaluation:
+  frequency: 5
+  num_episodes: 10
+experiment:
+  checkpoint_dir: ./checkpoints
+  log_dir: ./results
+  name: quick_test
+  save_frequency: 5
+  seed: 42
+federated:
+  aggregation_method: fedavg
+  communication_rounds: 10
+  local_epochs: 2
+  num_sites: 3
+logging:
+  console: true
+  level: INFO
+privacy:
+  dp_sgd:
+    max_grad_norm: 1.0
+    noise_multiplier: 1.1
+    target_delta: 1.0e-05
+    target_epsilon: 10.0
+  enabled: true

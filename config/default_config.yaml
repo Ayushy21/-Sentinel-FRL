@@ -1,0 +1,177 @@
+# Default Configuration for Privacy-Preserving Federated RL
+
+# Experiment Settings
+experiment:
+  name: "fed_rl_anomaly_response"
+  seed: 42
+  log_dir: "./results"
+  checkpoint_dir: "./checkpoints"
+  save_frequency: 10  # Save every N rounds
+
+# Federated Learning Settings
+federated:
+  num_sites: 5
+  communication_rounds: 200
+  local_epochs: 5
+  aggregation_method: "fedavg"  # Options: fedavg, fedprox, fedadam
+  site_sampling_rate: 1.0  # Fraction of sites participating per round
+  min_clients: 3
+  async_updates: false
+
+# Environment Settings
+environment:
+  name: "GatewayAnomalyEnv"
+  episode_length: 1000
+  traffic_patterns:
+    - site_0: "normal_light"
+    - site_1: "normal_heavy"
+    - site_2: "normal_moderate"
+    - site_3: "mixed_light_attack"
+    - site_4: "mixed_heavy_attack"
+  
+  # State space
+  state_features:
+    - flow_count
+    - packet_rate
+    - byte_rate
+    - queue_length
+    - queue_utilization
+    - recent_actions  # Last 5 actions
+    - flow_duration_mean
+    - flow_duration_std
+    - port_diversity
+    - ip_diversity
+  
+  # Action space
+  action_space:
+    type: "discrete"  # Options: discrete, continuous
+    num_actions: 5  # [no_action, light_throttle, medium_throttle, heavy_throttle, block]
+    # For continuous: [throttle_rate (0-1), block_threshold (0-1)]
+  
+  # Reward function
+  reward:
+    benign_loss_weight: -1.0
+    attack_pass_weight: -2.0
+    latency_weight: -0.5
+    correct_action_bonus: 0.1
+  
+  # Attack settings
+  attack:
+    types: ["dos", "ddos", "port_scan", "syn_flood"]
+    frequency: 0.3  # Probability of attack in episode
+    intensity_range: [0.1, 0.9]
+
+# RL Agent Settings
+agent:
+  algorithm: "ppo"  # Options: ppo, a2c
+  
+  # Network architecture
+  network:
+    hidden_layers: [256, 128, 64]
+    activation: "relu"
+    use_lstm: false
+    lstm_hidden_size: 128
+  
+  # PPO specific
+  ppo:
+    learning_rate: 3.0e-4
+    gamma: 0.99
+    gae_lambda: 0.95
+    clip_range: 0.2
+    value_coef: 0.5
+    entropy_coef: 0.01
+    max_grad_norm: 0.5
+    n_epochs: 10
+    batch_size: 64
+    buffer_size: 2048
+  
+  # A2C specific
+  a2c:
+    learning_rate: 7.0e-4
+    gamma: 0.99
+    gae_lambda: 0.95
+    value_coef: 0.5
+    entropy_coef: 0.01
+    max_grad_norm: 0.5
+    n_steps: 5
+
+# Differential Privacy Settings
+privacy:
+  enabled: true
+  mechanism: "dp_sgd"
+  
+  # DP-SGD parameters
+  dp_sgd:
+    noise_multiplier: 1.1
+    max_grad_norm: 1.0  # Gradient clipping threshold
+    target_epsilon: 10.0
+    target_delta: 1e-5
+    secure_rng: true
+  
+  # Privacy accounting
+  accounting:
+    method: "rdp"  # Options: rdp, glw, prv
+    track_per_site: true
+
+# Baseline Settings
+baseline:
+  # Local heuristic
+  heuristic:
+    threshold_method: "adaptive"  # Options: static, adaptive
+    update_frequency: 100
+  
+  # Centralized RL
+  centralized:
+    enabled: true
+    pool_data: true
+    batch_size: 256
+
+# Evaluation Settings
+evaluation:
+  frequency: 5  # Evaluate every N rounds
+  num_episodes: 50
+  
+  # Metrics
+  metrics:
+    - f1_score
+    - precision
+    - recall
+    - roc_auc
+    - fpr_at_tpr
+    - convergence_rate
+    - avg_reward
+    - benign_loss_rate
+    - attack_block_rate
+    - latency
+  
+  # Transfer evaluation
+  transfer:
+    enabled: true
+    test_on_all_sites: true
+  
+  # Visualization
+  visualization:
+    plot_training_curves: true
+    plot_utility_privacy: true
+    generate_flowchart: true
+    save_confusion_matrix: true
+
+# Logging Settings
+logging:
+  level: "INFO"  # Options: DEBUG, INFO, WARNING, ERROR
+  console: true
+  file: true
+  tensorboard: true
+  wandb: false  # Set to true if using W&B
+  
+  # W&B config (if enabled)
+  wandb:
+    project: "federated-rl-anomaly"
+    entity: null
+    tags: ["federated", "rl", "privacy", "anomaly"]
+
+# Computational Settings
+compute:
+  device: "auto"  # Options: auto, cpu, cuda, mps
+  num_workers: 4
+  deterministic: true
