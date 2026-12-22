@@ -96,15 +96,16 @@ fars/
 ## Installation
 
 ```bash
-# Clone the repository
-cd fars
+# Clone the repository into a folder without a leading hyphen
+git clone https://github.com/Ayushy21/-Sentinel-FRL.git sentinel-frl
+cd sentinel-frl
 
 # Create virtual environment
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate  # On Windows PowerShell: .\venv\Scripts\Activate.ps1
 
 # Install dependencies
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ## Quick Start
